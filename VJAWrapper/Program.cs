@@ -15,6 +15,10 @@ static class Program
 		{
 			config.AddCommand<TestCommand>("test");
 			config.AddCommand<AddCommand>("add");
+			config.AddBranch("add", create =>
+			{
+				create.AddCommand<TestCommand>("test2");
+			});
 			// config.AddBranch<AddSettings>(
 			// "uwu", add => { add.AddCommand<AddPackageCommand>("package"); });
 			// config.AddBranch<TestCommand.Settings>("test", add => { add.AddCommand<TestCommand>(); });
@@ -26,17 +30,9 @@ static class Program
 		}
 		catch (Exception ex)
 		{
-			AnsiConsole.WriteException(ex, ExceptionFormats.ShortenEverything);
+			AnsiConsole.WriteException(ex);
 			return -99;
 		}
-		// string name  = Data.GetProjectName("ChORes");
-		// string label = Data.GetProjectLabel("ChORes");
-		// string status = Data.GetStatus("in-progrEss");
-		//
-		// Console.WriteLine("I love patatas\n\n");
-		// Console.WriteLine(name);
-		// Console.WriteLine(label);
-		// Console.WriteLine(status);
 	}
 }
 

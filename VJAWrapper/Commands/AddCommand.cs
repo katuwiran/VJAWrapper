@@ -12,6 +12,11 @@ public class AddCommand : Command<AddCommand.Settings>
 		[CommandArgument(0, "[TITLE]")]
 		public string Title { get; set; }
 
+		[Description("Special cases for specialized logic. Caveat emptor.")]
+		[CommandArgument(1, "[SPECIAL CASES]")]
+		[DefaultValue("")]
+		public string SpecialCase { get; set; }
+
 		[Description("Domain of the task to be added.")]
 		[CommandOption("-o|--domain")]
 		public string Domain { get; set; }
@@ -20,8 +25,7 @@ public class AddCommand : Command<AddCommand.Settings>
 		[CommandOption("-s|--status")]
 		public string? Status { get; set; }
 
-
-		[Description("Priority of the task to be added. Ranges 1-5.")]
+		[Description("Priority of the task to be added. Ranges 0-5.")]
 		[CommandOption("-p|--priorityy")]
 		[DefaultValue("2")]
 		public int Priority { get; set; }
@@ -44,6 +48,10 @@ public class AddCommand : Command<AddCommand.Settings>
 		[CommandOption("-n|--description")]
 		public string? Description { get; set; }
 
+		[Description("Description of the task to be added.")]
+		[CommandOption("--subject")]
+		public string? Subject { get; set; }
+
 		[Description("Miscellaneous VJA commands I'm too lazy to care about.")]
 		[CommandOption("-m|--misc")]
 		public string? Miscellaneous { get; set; }
@@ -51,31 +59,54 @@ public class AddCommand : Command<AddCommand.Settings>
 
 	public override int Execute(CommandContext context, Settings settings)
 	{
+#if DEBUG
 		ShowInput(settings);
-		string title         = "";
-		string domain        = "";
-		string domainLabel   = "";
-		string status        = "";
-		string description   = "";
-		string dueDate       = settings.DueDate;
-		string startDate     = settings.StartDate;
-		string endDate       = settings.EndDate;
-		int    priority      = settings.Priority;
-		string miscellaneous = settings.Miscellaneous;
-
+#endif
+		string title           = "";
+		string domainName      = "";
+		string domainLabel     = "";
+		string status          = "";
+		string description     = "";
+		string dueDate         = settings.DueDate;
+		string startDate       = settings.StartDate;
+		string endDate         = settings.EndDate;
+		int    priority        = settings.Priority;
+		string miscellaneous   = settings.Miscellaneous;
+		string specialCaseName = settings.SpecialCase;
+		string specialCaseLabel    = "";
+		string subject         = settings.Subject;
 
 		if (!String.IsNullOrEmpty(settings.Title))
 		{
 			title = settings.Title;
 		}
+		
+		// Domain and Special Case are mutually exclusive 
+		if (!String.IsNullOrEmpty(settings.Domain) && !String.IsNullOrWhiteSpace(settings.SpecialCase))
+		{
+			Exception e = new Exception("You can't have a domain and a special case at the same time!!!");
+			throw e;
+		}
 
+		// Special Cases need an output Subject
+		if (!String.IsNullOrEmpty(settings.SpecialCase) && String.IsNullOrWhiteSpace(settings.Subject))
+		{
+			Exception e = new Exception("Special cases need an output project! Use --subject [subject]");
+			throw e;
+		}
+		
 		if (!String.IsNullOrEmpty(settings.Domain))
 		{
-			domain      = ValidateDomain(settings.Domain);
+			domainName  = ValidateDomain(settings.Domain);
 			domainLabel = ProjectData.GetProjectLabel(settings.Domain);
-			// for testing			
-			// AnsiConsole.WriteLine();
-			// AnsiConsole.WriteLine($"The current domain is: {ValidateDomain(settings.Domain)}");
+		}
+		
+		if (!String.IsNullOrEmpty(settings.SpecialCase))
+		{
+			specialCaseName  = settings.SpecialCase;
+			specialCaseLabel = ProjectData.GetSpecialCaseLabel(specialCaseName);
+			subject          = settings.Subject;
+
 		}
 
 		if (!String.IsNullOrEmpty(settings.Status))
@@ -89,10 +120,23 @@ public class AddCommand : Command<AddCommand.Settings>
 			description = settings.Description;
 		}
 
-		VjaProcess vjaProcess =
-			new(title, domain, domainLabel, status, priority, dueDate, startDate, endDate, description,
-			    miscellaneous);
-
+		VjaProcess.Arguments arguments = new()
+		{
+			Title            = title,
+			DomainName       = domainName,
+			DomainLabel      = domainLabel,
+			SpecialCaseName  = specialCaseName,
+			SpecialCaseLabel = specialCaseLabel,
+			Subject          = subject,
+			Status           = status,
+			Priority         = priority,
+			DueDate          = dueDate,
+			StartDate        = startDate,
+			EndDate          = endDate,
+			Description      = description,
+			Miscellaneous    = miscellaneous,
+		};
+		VjaProcess.Start(arguments);
 		return 0;
 	}
 
@@ -111,6 +155,10 @@ public class AddCommand : Command<AddCommand.Settings>
 
 		// AnsiConsole.Write(@$"vjawrapper add ""[green]{new Markup($"[red]{settings.Title}[/]")}[/]""");
 		AnsiConsole.Write(new Markup(@$"vjawrapper [yellow]add[/] ""[green]{settings.Title}[/]"""));
+		if (!String.IsNullOrEmpty(settings.SpecialCase))
+		{
+			AnsiConsole.Write(new Markup(@$" ""[green]{settings.SpecialCase}[/]"""));
+		}
 
 		if (!String.IsNullOrEmpty(settings.Domain))
 		{
@@ -136,7 +184,7 @@ public class AddCommand : Command<AddCommand.Settings>
 		}
 
 		AnsiConsole.Write("\n");
-		
+
 		AnsiConsole.WriteLine();
 	}
 
@@ -167,5 +215,32 @@ public class AddCommand : Command<AddCommand.Settings>
 					    "Consider creating a new label, or maybe there's a typo?");
 				throw e;
 		}
+	}
+
+	private string ValidateSpecialCase(AddCommand.Settings settings)
+	{
+		if (!String.IsNullOrEmpty(settings.Domain.ToLower()))
+		{
+			Exception e = new("You can't use special cases if you've specified a domain!!!!");
+			throw e;
+		}
+
+		switch (settings.SpecialCase.ToLower())
+		{
+			case "assignment":  return "assignment";
+			case "exam":        return "exam";
+			case "requirement": return "requirement";
+			default:
+				Exception e = new("The given special case is not found.");
+				throw e;
+		}
+	}
+
+	public void SpecialCaseConstructor(string specialCase)
+	{
+	}
+
+	public void CreateAssignment()
+	{
 	}
 }

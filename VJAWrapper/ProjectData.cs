@@ -76,6 +76,13 @@ internal static class ProjectData
 		{ "hygiene", "🧼" },
 	};
 
+	private static Dictionary<string, string> _specialCases = new()
+	{
+		{ "assignment", "🎓" },
+		{ "requirement", "🎓" },
+		{ "exam", "🎓" },
+	};
+
 	public static string GetProjectName(string input)
 	{
 		try
@@ -101,6 +108,20 @@ internal static class ProjectData
 		{
 			Console.WriteLine(e);
 			throw;
+		}
+	}
+
+	public static string GetSpecialCaseLabel(string input)
+	{
+		_specialCases.TryGetValue(input.ToLower(), out var result);
+		if (String.IsNullOrWhiteSpace(result))
+		{
+			Exception e = new("The special case is not yet associated in the (hardcoded) databse. Check SpecialCases in the ProjectData distionaries.");
+			throw e;
+		}
+		else
+		{
+			return result;
 		}
 	}
 }
