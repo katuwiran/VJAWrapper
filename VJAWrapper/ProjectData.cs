@@ -41,39 +41,39 @@ internal static class ProjectData
 
 	private static Dictionary<string, string> _labels = new()
 	{
-		{ "school", "🎓" },
-		{ "ricing", "🎨" },
-		{ "android", "🤖" },
-		{ "linux", "🐧" },
-		{ "workflows", "🧰" },
-		{ "studying", "🔍" },
-		{ "windows", "🪟" },
-		{ "intellectual", "📐" },
-		{ "life", "👤" },
-		{ "housekeeping", "🧹" },
-		{ "chores", "🧹" },
-		{ "obligations", "📝" },
-		{ "tasks", "📝" },
-		{ "reminders", "🕰️" },
-		{ "tools", "🛠️" },
-		{ "planning", "🗺️" },
-		{ "maintenance", "🔧" },
-		{ "software", "📱" },
-		{ "programming", "💻" },
-		{ "reading", "📖" },
-		{ "physics", "🚀" },
-		{ "mathematics", "🌀" },
-		{ "reinforcement", "✏️" },
-		{ "routines", "🔁" },
-		{ "music", "🎶" },
-		{ "hobbies", "🖌️" },
-		{ "organization", "🗂️" },
-		{ "media", "📺" },
-		{ "gaming", "🎮" },
 		{ "goals", "✨" },
 		{ "motivations", "🌟" },
-		{ "self-care", "🧼" },
-		{ "hygiene", "🧼" },
+		{ "school", "🎓" },
+		{ "android", "🎨" },
+		{ "linux", "🎨" },
+		{ "ricing", "🎨" },
+		{ "software", "🎨" },
+		{ "windows", "🎨" },
+		{ "chores", "👤" },
+		{ "housekeeping", "👤" },
+		{ "life", "👤" },
+		{ "maintenance", "👤" },
+		{ "self-care", "👤" },
+		{ "hygiene", "👤" },
+		{ "obligations", "👤" },
+		{ "programming", "📐" },
+		{ "intellectual", "📐" },
+		{ "reading", "🔍" },
+		{ "reinforcement", "🔍" },
+		{ "mathematics", "🔍" },
+		{ "studying", "🔍" },
+		{ "physics", "🔍" },
+		{ "gaming", "🖌️" },
+		{ "music", "🖌️" },
+		{ "organization", "🖌️" },
+		{ "media", "🖌️" },
+		{ "hobbies", "🖌️" },
+		{ "planning", "🧰" },
+		{ "reminders", "🧰" },
+		{ "routines", "🧰" },
+		{ "tasks", "🧰" },
+		{ "tools", "🧰" },
+		{ "workflows", "🧰" },
 	};
 
 	private static Dictionary<string, string> _specialCases = new()
@@ -116,7 +116,9 @@ internal static class ProjectData
 		_specialCases.TryGetValue(input.ToLower(), out var result);
 		if (String.IsNullOrWhiteSpace(result))
 		{
-			Exception e = new("The special case is not yet associated in the (hardcoded) databse. Check SpecialCases in the ProjectData distionaries.");
+			Exception e =
+				new(
+					"The special case is not yet associated in the (hardcoded) databse. Check SpecialCases in the ProjectData distionaries.");
 			throw e;
 		}
 		else
