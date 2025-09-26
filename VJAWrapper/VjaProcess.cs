@@ -90,13 +90,20 @@ public class VjaProcess
 			result.Append(@$" -n ""{arguments.Description}""");
 		}
 
+		// forced flag
+		if (arguments.IsForced)
+		{
+			result.Append(" --force");
+		}
+		
 		// Miscellaneous
 		if (!String.IsNullOrEmpty(arguments.Miscellaneous))
 		{
 			result.Append(@$" ""{arguments.Miscellaneous}""".Replace("\\", "").Replace("/", "").Replace("!", ""));
 		}
+		
 #if DEBUG
-		Console.WriteLine("Current arguments to VJA:" + result.ToString());
+		Console.WriteLine("Current arguments to VJA: " + result.ToString());
 #endif
 
 		VjaProcess process = new VjaProcess(result.ToString());
@@ -104,18 +111,19 @@ public class VjaProcess
 
 	public class Arguments
 	{
-		public string Title            { get; set; }
-		public string DomainName       { get; set; }
-		public string DomainLabel      { get; set; }
-		public string SpecialCaseName  { get; set; }
-		public string SpecialCaseLabel { get; set; }
-		public string Subject          { get; set; }
-		public string Status           { get; set; }
+		public string Title            { get; set; } = "";
+		public string DomainName       { get; set; } = "";
+		public string DomainLabel      { get; set; } = "";
+		public string SpecialCaseName  { get; set; } = "";
+		public string SpecialCaseLabel { get; set; } = "";
+		public string Subject          { get; set; } = "";
+		public string Status           { get; set; } = "";
 		public int    Priority         { get; set; }
-		public string DueDate          { get; set; }
-		public string StartDate        { get; set; }
-		public string EndDate          { get; set; }
-		public string Description      { get; set; }
-		public string Miscellaneous    { get; set; }
+		public string DueDate          { get; set; } = "";
+		public string StartDate        { get; set; } = "";
+		public string EndDate          { get; set; } = "";
+		public string Description      { get; set; } = "";
+		public string Miscellaneous    { get; set; } = "";
+		public bool   IsForced         { get; set; }
 	}
 }

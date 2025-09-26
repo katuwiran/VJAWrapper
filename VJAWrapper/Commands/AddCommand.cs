@@ -52,6 +52,11 @@ public class AddCommand : Command<AddCommand.Settings>
 		[CommandOption("--subject")]
 		public string? Subject { get; set; }
 
+		[Description("Force creation of task (--force)")]
+		[CommandOption("-f|--force")]
+		[DefaultValue(false)]
+		public bool IsForced { get; set; }
+
 		[Description("Miscellaneous VJA commands I'm too lazy to care about.")]
 		[CommandOption("-m|--misc")]
 		public string? Miscellaneous { get; set; }
@@ -62,25 +67,26 @@ public class AddCommand : Command<AddCommand.Settings>
 #if DEBUG
 		ShowInput(settings);
 #endif
-		string title           = "";
-		string domainName      = "";
-		string domainLabel     = "";
-		string status          = "";
-		string description     = "";
-		string dueDate         = settings.DueDate;
-		string startDate       = settings.StartDate;
-		string endDate         = settings.EndDate;
-		int    priority        = settings.Priority;
-		string miscellaneous   = settings.Miscellaneous;
-		string specialCaseName = settings.SpecialCase;
-		string specialCaseLabel    = "";
-		string subject         = settings.Subject;
+		string title            = "";
+		string domainName       = "";
+		string domainLabel      = "";
+		string status           = "";
+		string description      = "";
+		string dueDate          = settings.DueDate;
+		string startDate        = settings.StartDate;
+		string endDate          = settings.EndDate;
+		int    priority         = settings.Priority;
+		string miscellaneous    = settings.Miscellaneous;
+		string specialCaseName  = settings.SpecialCase;
+		string specialCaseLabel = "";
+		string subject          = settings.Subject;
+		bool   isForced         = settings.IsForced;
 
 		if (!String.IsNullOrEmpty(settings.Title))
 		{
 			title = settings.Title;
 		}
-		
+
 		// Domain and Special Case are mutually exclusive 
 		if (!String.IsNullOrEmpty(settings.Domain) && !String.IsNullOrWhiteSpace(settings.SpecialCase))
 		{
@@ -94,19 +100,18 @@ public class AddCommand : Command<AddCommand.Settings>
 			Exception e = new Exception("Special cases need an output project! Use --subject [subject]");
 			throw e;
 		}
-		
+
 		if (!String.IsNullOrEmpty(settings.Domain))
 		{
 			domainName  = ValidateDomain(settings.Domain);
 			domainLabel = ProjectData.GetProjectLabel(settings.Domain);
 		}
-		
+
 		if (!String.IsNullOrEmpty(settings.SpecialCase))
 		{
 			specialCaseName  = settings.SpecialCase;
 			specialCaseLabel = ProjectData.GetSpecialCaseLabel(specialCaseName);
 			subject          = settings.Subject;
-
 		}
 
 		if (!String.IsNullOrEmpty(settings.Status))
@@ -135,6 +140,7 @@ public class AddCommand : Command<AddCommand.Settings>
 			EndDate          = endDate,
 			Description      = description,
 			Miscellaneous    = miscellaneous,
+			IsForced         = isForced,
 		};
 		VjaProcess.Start(arguments);
 		return 0;

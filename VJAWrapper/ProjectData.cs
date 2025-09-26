@@ -14,7 +14,7 @@ internal static class ProjectData
 		{ "intellectual", "📐 Intellectual" },
 		{ "life", "👤 Life" },
 		{ "housekeeping", "🧹 Housekeeping" },
-		{ "chores", " Housekeeping" },
+		{ "chores", "🧹 Housekeeping" },
 		{ "obligations", "📝 Obligations" },
 		{ "tasks", "📝 Task Management" },
 		{ "reminders", "🕰️ Reminders" },
